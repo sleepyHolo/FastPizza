@@ -1,7 +1,13 @@
 class_name Truck
 extends PathFollow2D
 
+const NULL_GRID := Vector2i(-1, -1)
+
+static var grid_usage: Dictionary[Vector2i, bool] = {}
+
 signal at_target(target_grid: Vector2i)
+
+var using_grid: Vector2i = NULL_GRID
 
 @export
 var speed: float = 200.0
@@ -23,15 +29,32 @@ func _draw() -> void:
 
 
 func _physics_process(delta: float) -> void:
+    update_using_grid()
     if _running:
         progress += speed * delta
     if Settings.get_grid_pos(position) == target_grid:
         at_target.emit(target_grid)
+        grid_usage.erase(using_grid)
         _running = false
         queue_free()
 
 
-func set_target(target: Vector2i):
+func set_target(target: Vector2i) -> void:
     progress = 0
+    v_offset = 12.0
     target_grid = target
     _running = true
+
+
+func update_using_grid() -> void:
+    var now := Settings.get_quarter_grid_pos(position)
+    if now == using_grid:
+        return
+    if grid_usage.has(now):
+        _running = false
+    else:
+        if using_grid != NULL_GRID:
+            grid_usage.erase(using_grid)
+        grid_usage[now] = true
+        using_grid = now
+        _running = true

@@ -12,6 +12,11 @@ var _map_grid_size_inv := Vector2(
     1.0 / map_grid_size.y
     )
 
+var _map_grid_size_inv2 := Vector2(
+    2.0 / map_grid_size.x, 
+    2.0 / map_grid_size.y
+    )
+
 var debugging: bool = false:
     set(value):
         if debugging == value:
@@ -53,6 +58,10 @@ func get_grid_index(grid_pos: Vector2i) -> int:
 
 func get_grid_pos(global_pos: Vector2) -> Vector2i:
     return Vector2i((global_pos * _map_grid_size_inv).floor())
+
+
+func get_quarter_grid_pos(global_pos: Vector2) -> Vector2i:
+    return Vector2i((global_pos * _map_grid_size_inv2).floor())
 
 
 func get_global_pos(grid_pos: Vector2i) -> Vector2:
