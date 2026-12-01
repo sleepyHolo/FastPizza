@@ -10,6 +10,10 @@ var no_path_idxs: Array[Vector2i]
 # {(idx, color): path}
 var cached_paths: Dictionary[Vector2i, TruckPath]
 
+# no_path_idxs' counter
+var counter1: int = COUNTER_1
+const COUNTER_1 := 10
+
 
 func _exit_tree() -> void:
     super()
@@ -21,6 +25,15 @@ func _on_path_system_init(
     _path_finder: PathSystem.PathFinder
 ) -> void:
     _query_only_path_finder = _path_finder
+
+
+func _physics_process(delta: float) -> void:
+    # no_path_idxs
+    counter1 -= 1
+    if counter1 < 0:
+        counter1 = COUNTER_1
+        retry_call_trucks()
+    return
 
 
 func _on_map_def_ready() -> void:
@@ -66,6 +79,17 @@ func _connect_signals(system: System) -> void:
     if system is PathSystem:
         system.init.connect(_on_path_system_init)
         return
+
+
+func retry_call_trucks() -> void:
+    # (idx: int, color: int)
+    for i in range(no_path_idxs.size() - 1, -1, -1):
+        var idx := (no_path_idxs.get(i) as Vector2i).x
+        var color := (no_path_idxs.get(i) as Vector2i).y
+        if not _query_only_path_finder.visitable(idx, color):
+            continue
+        call_truck(idx, color)
+        no_path_idxs.remove_at(i)
 
 
 func call_truck(idx: int, color: int = 0) -> void:
