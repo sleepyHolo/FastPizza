@@ -1,10 +1,13 @@
 class_name Truck
 extends PathFollow2D
 
+signal at_target(target_grid: Vector2i)
+
 @export
 var speed: float = 200.0
 
-var running: bool = false
+var _running: bool = false
+var target_grid: Vector2i
 
 
 func _draw() -> void:
@@ -19,6 +22,15 @@ func _draw() -> void:
         return
 
 
-func _process(delta: float) -> void:
-    if running:
+func _physics_process(delta: float) -> void:
+    if _running:
         progress += speed * delta
+    if Settings.get_grid_pos(position) == target_grid:
+        at_target.emit(target_grid)
+        _running = false
+
+
+func set_target(target: Vector2i):
+    progress = 0
+    target_grid = target
+    _running = true
