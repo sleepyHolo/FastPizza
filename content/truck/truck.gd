@@ -28,6 +28,7 @@ func _physics_process(delta: float) -> void:
     if Settings.get_grid_pos(position) == target_grid:
         at_target.emit(target_grid)
         _running = false
+        queue_free()
 
 
 func set_target(target: Vector2i):
