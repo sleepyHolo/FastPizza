@@ -3,6 +3,9 @@ extends System
 
 var _query_only_path_finder: PathSystem.PathFinder
 
+var _nodes: Dictionary[Vector2i, PathNode] = {}
+var _trucks: Dictionary[Vector2i, Truck] = {}
+
 var no_path_idxs: Array[Vector2i]
 # {(idx, color): path}
 var cached_paths: Dictionary[Vector2i, TruckPath]
@@ -30,6 +33,9 @@ func _on_map_def_ready() -> void:
 
 
 func _on_scene_tree_node_added(node: Node) -> void:
+    if node is not PathNode:
+        return
+    _nodes[(node as PathNode).grid_pos] = (node as PathNode)
     if node is Sink:
         (node as Sink).demand.connect(_on_sink_demand)
         return
@@ -46,6 +52,16 @@ func _on_sink_demand(
     call_truck(idx, color)
 
 
+func _on_truck_at_grid(
+    target_grid: Vector2i,
+) -> void:
+    if not _nodes.has(target_grid):
+        return
+    assert(_trucks.has(target_grid))
+    (_trucks.get(target_grid) as Truck).queue_free()
+    (_nodes.get(target_grid) as PathNode).receive_truck()
+
+
 func _connect_signals(system: System) -> void:
     if system is PathSystem:
         system.init.connect(_on_path_system_init)
@@ -54,7 +70,9 @@ func _connect_signals(system: System) -> void:
 
 func call_truck(idx: int, color: int = 0) -> void:
     var truck := Truck.new()
-    truck.running = true
+    truck.set_target(Settings.idx2grid(idx))
+    _trucks[Settings.idx2grid(idx)] = truck
+    truck.at_target.connect(_on_truck_at_grid)
     get_truck_path(idx, color).add_child(truck)
 
 

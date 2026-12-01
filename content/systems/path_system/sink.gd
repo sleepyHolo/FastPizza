@@ -38,6 +38,11 @@ func _unhandled_input(event: InputEvent) -> void:
     return
 
 
+func receive_truck() -> void:
+    demand_int -= 1
+    queue_redraw()
+
+
 func more_demand() -> void:
     demand_int += 1
     demand.emit(

@@ -34,6 +34,10 @@ func _check_input_grid() -> bool:
     return mouse_grid == grid_pos
 
 
+func receive_truck() -> void:
+    pass
+
+
 enum PathNodeLink {
     LINK_POS_X = PathSystem.LINK_POS_X,
     LINK_POS_Y = PathSystem.LINK_POS_Y,

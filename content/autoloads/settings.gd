@@ -57,3 +57,10 @@ func get_grid_pos(global_pos: Vector2) -> Vector2i:
 
 func get_global_pos(grid_pos: Vector2i) -> Vector2:
     return (Vector2(grid_pos) + 0.5 * Vector2.ONE) * Vector2(map_grid_size)
+
+
+func idx2grid(idx: int) -> Vector2i:
+    return Vector2i(
+        idx % map_size_max.x,
+        floori(float(idx) / map_size_max.x),
+    )
