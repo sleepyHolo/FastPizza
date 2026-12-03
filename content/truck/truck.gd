@@ -1,6 +1,7 @@
 class_name Truck
 extends PathFollow2D
 
+const TRUCK_SCENE := preload("res://content/truck/truck.tscn")
 const NULL_GRID := Vector2i(-1, -1)
 
 static var grid_usage: Dictionary[Vector2i, bool] = {}
@@ -14,6 +15,10 @@ var speed: float = 200.0
 
 var _running: bool = false
 var target_grid: Vector2i
+
+
+static func create_scene() -> Truck:
+    return TRUCK_SCENE.instantiate()
 
 
 func _draw() -> void:

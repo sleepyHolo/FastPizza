@@ -90,7 +90,7 @@ func retry_call_trucks() -> void:
 
 
 func call_truck(idx: int, color: int = 0) -> void:
-    var truck := Truck.new()
+    var truck := Truck.create_scene()
     truck.set_target(Settings.idx2grid(idx))
     truck.at_target.connect(_on_truck_at_grid)
     get_truck_path(idx, color).add_child(truck)
