@@ -13,6 +13,13 @@ var using_grid: Vector2i = NULL_GRID
 @export
 var speed: float = 200.0
 
+var speed_max := speed
+
+@export
+var acc_up: float = 80.0;
+@export
+var acc_down: float = 400.0;
+
 var _running: bool = false
 var target_grid: Vector2i
 
@@ -36,7 +43,10 @@ func _draw() -> void:
 func _physics_process(delta: float) -> void:
     update_using_grid()
     if _running:
-        progress += speed * delta
+        speed = move_toward(speed, speed_max, acc_up * delta)
+    else:
+        speed = move_toward(speed, 0.0, acc_down * delta)
+    progress += speed * delta
     if Settings.get_grid_pos(position) == target_grid:
         at_target.emit(target_grid)
         grid_usage.erase(using_grid)
@@ -49,6 +59,7 @@ func set_target(target: Vector2i) -> void:
     v_offset = 12.0
     target_grid = target
     _running = true
+    speed= 0.0
 
 
 func update_using_grid() -> void:
