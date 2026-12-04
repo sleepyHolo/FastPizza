@@ -14,7 +14,7 @@ var camera_log_zoom: int = 0:
         _camera_zoom = pow(CAMERA_ZOOM_FACTOR, camera_log_zoom)
         return
 
-const CAMERA_LOG_ZOOM_MAX: int   = 10
+const CAMERA_LOG_ZOOM_MAX: int   = 0
 const CAMERA_LOG_ZOOM_MIN: int   = -10
 const CAMERA_ZOOM_FACTOR:  float = 1.1
 const CAMERA_ZOOM_SPEED:   float = 2.0

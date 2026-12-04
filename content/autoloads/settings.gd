@@ -3,7 +3,7 @@ extends Node
 signal debugging_changed(_debugging: bool)
 
 var map_size_max: Vector2i = Vector2i(40, 25)
-var map_grid_size: Vector2i = Vector2i(64, 64)
+var map_grid_size: Vector2i = Vector2i(120, 120)
 
 var DIRTY_DATA_INDEX = map_size_max.x * map_size_max.y
 
