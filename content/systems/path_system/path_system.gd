@@ -3,6 +3,13 @@ extends System
 
 signal init
 
+@export
+var path_tile_16 : Texture2D
+@export
+var tile_size := Vector2(128, 128)
+@export
+var tile_offset := Vector2.ZERO
+
 var _grid_data: PackedByteArray
 var _path_nodes: Dictionary[int, PathNode] = {}
 
@@ -40,7 +47,12 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-    if not OS.is_debug_build():
+    _draw_path()
+    _draw_debug()
+
+
+func _draw_debug() -> void:
+    if not Settings.debugging:
         return
     # build linked lines
     var pts := PackedVector2Array()
@@ -61,6 +73,25 @@ func _draw() -> void:
         for grid_pos in linking_paths:
             pts.append(Settings.get_global_pos(grid_pos))
         draw_polyline(pts, Settings.debug_color, 2.0)
+    return
+
+
+func _draw_path() -> void:
+    if Settings.debugging:
+        return
+    for grid : Vector2i in render_tiles():
+        var link := _grid_data.get(Settings.get_grid_index(grid)) & LINK_DEF
+        if not link:
+            continue
+        draw_texture_rect_region(
+            path_tile_16,
+            Settings.get_global_rect(grid),
+            Rect2(
+                Vector2(link & 0b11, link >> 2) * tile_size + tile_offset,
+                tile_size,
+            ),
+        )
+    return
 
 
 func _physics_process(delta: float) -> void:
@@ -138,6 +169,14 @@ func _on_scene_tree_node_added(node: Node) -> void:
         _grid_data[Settings.get_grid_index(node.grid_pos + link_to(link))] \
             |= (link >> 2)
     return
+
+
+func render_tiles() -> Array[Vector2i]:
+    var tmp : Array[Vector2i] = []
+    for x in Settings.map_grid_size.x:
+        for y in Settings.map_grid_size.y:
+            tmp.append(Vector2i(x, y))
+    return tmp
 
 
 func path_diff(from: Vector2i, to: Vector2i) -> int:

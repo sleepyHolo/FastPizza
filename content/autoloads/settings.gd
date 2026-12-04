@@ -68,6 +68,13 @@ func get_global_pos(grid_pos: Vector2i) -> Vector2:
     return (Vector2(grid_pos) + 0.5 * Vector2.ONE) * Vector2(map_grid_size)
 
 
+func get_global_rect(grid_pos: Vector2i) -> Rect2:
+    return Rect2(
+        Vector2(grid_pos * map_grid_size),
+        Vector2(map_grid_size),
+    )
+
+
 func idx2grid(idx: int) -> Vector2i:
     return Vector2i(
         idx % map_size_max.x,

@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://busm2leuhmurf"]
 
 [ext_resource type="Script" uid="uid://h3iw02q7p6wn" path="res://content/systems/path_system/path_system.gd" id="1_yknd2"]
+[ext_resource type="Texture2D" uid="uid://v4j2mhfd2f4r" path="res://content/systems/path_system/path_tiles.svg" id="2_b1m7p"]
 
 [node name="PathSystem" type="Node2D" unique_id=862987973]
 script = ExtResource("1_yknd2")
+path_tile_16 = ExtResource("2_b1m7p")
 metadata/_custom_type_script = "uid://h3iw02q7p6wn"
