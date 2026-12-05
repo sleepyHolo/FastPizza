@@ -31,6 +31,9 @@ const TILE_DEF   := 0b110000
 const IS_SOURCE  := 0b010000
 const IS_SINK    := 0b100000
 
+@onready
+var path_renderer: PathRenderer = $PathRenderer
+
 
 func _exit_tree() -> void:
     super()
@@ -38,16 +41,23 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+    z_index = Settings.debug_z_index
     _grid_data.resize(Settings.get_map_size())
     path_finder = PathFinder.new()
     path_finder.init_build(
         _grid_data,
         2,
     )
+    # init
+    path_renderer.init(
+        _grid_data,
+        path_tile_16,
+        tile_size,
+        tile_offset,
+    )
 
 
 func _draw() -> void:
-    _draw_path()
     _draw_debug()
 
 
@@ -76,31 +86,14 @@ func _draw_debug() -> void:
     return
 
 
-func _draw_path() -> void:
-    if Settings.debugging:
-        return
-    for grid : Vector2i in render_tiles():
-        var link := _grid_data.get(Settings.get_grid_index(grid)) & LINK_DEF
-        if not link:
-            continue
-        draw_texture_rect_region(
-            path_tile_16,
-            Settings.get_global_rect(grid),
-            Rect2(
-                Vector2(link & 0b11, link >> 2) * tile_size + tile_offset,
-                tile_size,
-            ),
-        )
-    return
-
-
 func _physics_process(delta: float) -> void:
     if unselecting:
         remove_path(Settings.get_grid_pos(get_global_mouse_position()))
         # todo caculate used path
         if OS.is_debug_build():
             remove_node(Settings.get_grid_pos(get_global_mouse_position()))
-    queue_redraw()
+    queue_redraw_all()
+    return
 
 
 func _process(delta: float) -> void:
@@ -171,12 +164,9 @@ func _on_scene_tree_node_added(node: Node) -> void:
     return
 
 
-func render_tiles() -> Array[Vector2i]:
-    var tmp : Array[Vector2i] = []
-    for x in Settings.map_grid_size.x:
-        for y in Settings.map_grid_size.y:
-            tmp.append(Vector2i(x, y))
-    return tmp
+func queue_redraw_all() -> void:
+    queue_redraw()
+    path_renderer.queue_redraw()
 
 
 func path_diff(from: Vector2i, to: Vector2i) -> int:
@@ -232,6 +222,7 @@ func remove_path(grid: Vector2i) -> void:
         _grid_data[Settings.get_grid_index(grid + Vector2i(0, 1))] \
             &= ~LINK_NEG_Y
         path_finder.rebuild()
+    queue_redraw_all()
 
 
 func remove_node(grid: Vector2i) -> void:
@@ -243,6 +234,7 @@ func remove_node(grid: Vector2i) -> void:
         remove_child(_path_nodes.get(id))
         _path_nodes.erase(id)
         remove_path(grid)
+    return
 
 
 func debug_edit_path_node(event: InputEventMouseButton) -> void:
@@ -276,6 +268,7 @@ func extend_to(target: Vector2i) -> void:
             continue
         linking_paths.append(grid)
         line_end = grid
+    queue_redraw_all()
 
 
 func get_line_grids(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
@@ -328,6 +321,7 @@ func spawn_node(
             "add a %s at %s" % ["source" if is_source else "sink", grid_pos],
             "PathSystem",
         )
+    queue_redraw_all()
     return
 
 
